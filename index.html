@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Vòng Quay Hoàng Gia</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;1,600&family=Montserrat:wght@300;400;500;600&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="luxury-dust"></div>
+
+    <div class="app-container">
+        <header>
+            <h1>Vòng Quay <span>Đế Vương</span></h1>
+            <p>Trải nghiệm đặc quyền, đón nhận vận mệnh.</p>
+        </header>
+
+        <main>
+            <!-- Màn hình Đăng nhập 2 Người -->
+            <div id="login-view" class="view">
+                <div class="login-box">
+                    <h2>Danh Xưng Hoàng Gia</h2>
+                    <p>Hãy để lại tên trước khi bước vào bàn tiệc đối kháng.</p>
+                    <div class="input-group">
+                        <label for="player1-input">Người chơi 1 (Đi trước)</label>
+                        <input type="text" id="player1-input" placeholder="Nhập tên..." autocomplete="off">
+                    </div>
+                    <div class="input-group">
+                        <label for="player2-input">Người chơi 2 (Đi sau)</label>
+                        <input type="text" id="player2-input" placeholder="Nhập tên..." autocomplete="off">
+                    </div>
+                    <button id="start-game-btn" class="gold-btn">TIẾP THEO →</button>
+                </div>
+            </div>
+
+            <!-- Màn hình Nhập Số Dư (MỚI) -->
+            <div id="balance-view" class="view view-hidden">
+                <div class="balance-box">
+                    <h2>Ví Hoàng Gia</h2>
+                    <p>Nhập số dư khởi điểm cho mỗi người chơi.<br><span class="hint-text">Nhấn Enter hoặc bỏ trống để bắt đầu từ 0đ</span></p>
+
+                    <!-- Player 1 Balance -->
+                    <div class="balance-player-card" id="balance-p1-card">
+                        <div class="balance-player-header">
+                            <span class="balance-player-icon">👑</span>
+                            <span class="balance-player-name" id="balance-p1-name">Người chơi 1</span>
+                        </div>
+                        <div class="balance-input-row">
+                            <input type="number" id="balance-p1-input" placeholder="0" min="0" step="1000">
+                            <span class="currency-label">đ</span>
+                        </div>
+                        <div class="quick-add-row">
+                            <span class="quick-label">Thêm nhanh:</span>
+                            <button class="quick-btn" data-player="1" data-amount="10000">+10k</button>
+                            <button class="quick-btn" data-player="1" data-amount="100000">+100k</button>
+                            <button class="quick-btn" data-player="1" data-amount="1000000">+1tr</button>
+                        </div>
+                        <div class="balance-preview" id="balance-p1-preview">Số dư: <span>0đ</span></div>
+                    </div>
+
+                    <!-- Player 2 Balance -->
+                    <div class="balance-player-card" id="balance-p2-card">
+                        <div class="balance-player-header">
+                            <span class="balance-player-icon">⚜️</span>
+                            <span class="balance-player-name" id="balance-p2-name">Người chơi 2</span>
+                        </div>
+                        <div class="balance-input-row">
+                            <input type="number" id="balance-p2-input" placeholder="0" min="0" step="1000">
+                            <span class="currency-label">đ</span>
+                        </div>
+                        <div class="quick-add-row">
+                            <span class="quick-label">Thêm nhanh:</span>
+                            <button class="quick-btn" data-player="2" data-amount="10000">+10k</button>
+                            <button class="quick-btn" data-player="2" data-amount="100000">+100k</button>
+                            <button class="quick-btn" data-player="2" data-amount="1000000">+1tr</button>
+                        </div>
+                        <div class="balance-preview" id="balance-p2-preview">Số dư: <span>0đ</span></div>
+                    </div>
+
+                    <button id="confirm-balance-btn" class="gold-btn">BẮT ĐẦU CHƠI ↻</button>
+                </div>
+            </div>
+
+            <!-- Màn hình Vòng Quay -->
+            <div id="wheel-view" class="view view-hidden">
+                <div class="wheel-header-row">
+                    <div id="turn-indicator" class="turn-box">Đang tới lượt của: <span>...</span></div>
+                    <div class="round-counter-box">
+                        <span class="round-label">VÒNG</span>
+                        <span class="round-number" id="round-number">1</span>
+                    </div>
+                </div>
+                
+                <div class="wheel-outer-glow">
+                    <div class="wheel-wrapper">
+                        <div class="pointer"></div>
+                        <canvas id="wheel" width="450" height="450"></canvas>
+                        <div class="wheel-center">
+                            <div class="star-icon">★</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="game-controls">
+                    <button id="spin-btn">QUAY ↻</button>
+                    <button id="view-report-btn" class="gold-btn small-btn">KẾT THÚC & BÁO CÁO</button>
+                </div>
+            </div>
+
+            <!-- Màn hình Hộp Quà -->
+            <div id="gifts-view" class="view view-hidden">
+                <h2>Rương Đặc Quyền Bí Mật</h2>
+                <p>Hãy đưa ra quyết định của bạn. Sự lựa chọn là duy nhất.</p>
+                <div class="gift-turn-label">Lượt của: <span id="gift-turn-name">...</span></div>
+                <div class="boxes-container"></div>
+                <!-- Nút thoát khỏi gifts view để tránh softlock -->
+                <div class="gifts-actions">
+                    <button id="gifts-back-btn" class="ghost-btn">← Quay lại Vòng Quay</button>
+                    <button id="gifts-report-btn" class="gold-btn small-btn">KẾT THÚC & BÁO CÁO</button>
+                </div>
+            </div>
+
+            <!-- Màn hình Báo Cáo Tài Chính (2 Người) -->
+            <div id="report-view" class="view view-hidden">
+                <h2 class="report-main-title">BẢN KÊ TÀI SẢN TỔNG KẾT</h2>
+                
+                <div class="reports-container">
+                    <!-- Báo cáo người 1 -->
+                    <div class="report-box" id="report-p1">
+                        <h3 class="report-player-name">Tên: ...</h3>
+                        
+                        <div class="report-section">
+                            <h4>💰 Số Dư Khởi Điểm</h4>
+                            <div class="total good">Ví ban đầu: <span class="initial-balance">0đ</span></div>
+                        </div>
+
+                        <div class="report-section">
+                            <h4>Khoản Thu Tích Lũy</h4>
+                            <ul class="earned-list"></ul>
+                            <div class="total good">Tổng thu: <span class="total-earned">0đ</span></div>
+                        </div>
+
+                        <div class="report-section">
+                            <h4>Lịch Sử Chốt Đơn</h4>
+                            <ul class="spent-list"></ul>
+                            <div class="total bad">Tổng chi: <span class="total-spent">0đ</span></div>
+                            <div class="items-count">Đã mua: <span class="spent-count">0</span> món</div>
+                        </div>
+
+                        <div class="report-section balance-final-section">
+                            <h4>📊 Số Dư Cuối Cùng</h4>
+                            <div class="total final-balance-display"><span class="final-balance">0đ</span></div>
+                        </div>
+
+                        <div class="report-conclusion">
+                            <h4>Đánh Giá Nhân Phẩm:</h4>
+                            <p class="evaluation-text">...</p>
+                        </div>
+                    </div>
+
+                    <!-- Báo cáo người 2 -->
+                    <div class="report-box" id="report-p2">
+                        <h3 class="report-player-name">Tên: ...</h3>
+                        
+                        <div class="report-section">
+                            <h4>💰 Số Dư Khởi Điểm</h4>
+                            <div class="total good">Ví ban đầu: <span class="initial-balance">0đ</span></div>
+                        </div>
+
+                        <div class="report-section">
+                            <h4>Khoản Thu Tích Lũy</h4>
+                            <ul class="earned-list"></ul>
+                            <div class="total good">Tổng thu: <span class="total-earned">0đ</span></div>
+                        </div>
+
+                        <div class="report-section">
+                            <h4>Lịch Sử Chốt Đơn</h4>
+                            <ul class="spent-list"></ul>
+                            <div class="total bad">Tổng chi: <span class="total-spent">0đ</span></div>
+                            <div class="items-count">Đã mua: <span class="spent-count">0</span> món</div>
+                        </div>
+
+                        <div class="report-section balance-final-section">
+                            <h4>📊 Số Dư Cuối Cùng</h4>
+                            <div class="total final-balance-display"><span class="final-balance">0đ</span></div>
+                        </div>
+
+                        <div class="report-conclusion">
+                            <h4>Đánh Giá Nhân Phẩm:</h4>
+                            <p class="evaluation-text">...</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="winner-announcement" id="winner-announcement">
+                    ...
+                </div>
+
+                <button id="restart-game-btn" class="gold-btn">CHƠI LẠI TỪ ĐẦU</button>
+            </div>
+        </main>
+    </div>
+
+    <!-- Modal Kết quả -->
+    <div id="result-modal" class="modal hidden">
+        <div class="modal-content">
+            <h2 id="result-title">Thông báo tới bạn</h2>
+            <p id="result-text">...</p>
+            
+            <!-- Phần ra quyết định -->
+            <div id="decision-container" class="hidden">
+                <div class="timer-wrapper">
+                    <span id="timer-display">15</span>
+                </div>
+                <div class="action-buttons">
+                    <button id="btn-chi" class="btn-danger">CHẤP NHẬN CHI</button>
+                    <button id="btn-khong-chi" class="btn-safe">TỪ CHỐI</button>
+                </div>
+            </div>
+            
+            <!-- Hiển thị kết quả cuối cùng -->
+            <div id="final-message" class="hidden"></div>
+
+            <button id="close-modal-btn" class="hidden">Tiếp Tục</button>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
